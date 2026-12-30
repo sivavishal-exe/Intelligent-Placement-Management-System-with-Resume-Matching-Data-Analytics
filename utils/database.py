@@ -37,6 +37,259 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
+def default_seed_drives() -> list[dict]:
+    """Return initial sample drives used to seed an empty database."""
+    from utils.jd_presets import JD_PRESETS
+
+    return [
+        {
+            "company": "Infosys AI Labs",
+            "role": "Senior Machine Learning Engineer",
+            "package_lpa": 12.5,
+            "min_cgpa": 7.5,
+            "max_backlogs": 0,
+            "department_eligibility": "CSE, AIML, IT",
+            "deadline": "2027-02-15",
+            "jd_text": JD_PRESETS["Senior Machine Learning Engineer"],
+            "status": "Open",
+        },
+        {
+            "company": "TCS Digital",
+            "role": "Full-Stack Software Engineer",
+            "package_lpa": 7.5,
+            "min_cgpa": 6.5,
+            "max_backlogs": 0,
+            "department_eligibility": "All",
+            "deadline": "2027-02-20",
+            "jd_text": JD_PRESETS["Full-Stack Software Engineer"],
+            "status": "Open",
+        },
+        {
+            "company": "Deloitte Analytics",
+            "role": "Data Analyst (Campus Fresher)",
+            "package_lpa": 8.5,
+            "min_cgpa": 7.0,
+            "max_backlogs": 0,
+            "department_eligibility": "CSE, AIML, IT, ECE",
+            "deadline": "2027-02-28",
+            "jd_text": JD_PRESETS["Data Analyst (Campus Fresher)"],
+            "status": "Open",
+        },
+        {
+            "company": "Zoho Corp",
+            "role": "Backend Python Developer",
+            "package_lpa": 9.0,
+            "min_cgpa": 6.5,
+            "max_backlogs": 1,
+            "department_eligibility": "CSE, AIML, IT",
+            "deadline": "2027-03-05",
+            "jd_text": JD_PRESETS["Backend Python Developer"],
+            "status": "Open",
+        },
+    ]
+
+
+def default_seed_students() -> list[dict]:
+    """Return initial sample student placement records for empty databases."""
+    raw = [
+        ("23AI001", "Aarav Sharma", "aarav@campus.edu", "AIML", 8.9, 0, 12, 3, 4, 2, 1, "Infosys AI Labs", 12.5),
+        ("23AI002", "Diya Nair", "diya@campus.edu", "AIML", 8.4, 0, 10, 2, 3, 1, 1, "Deloitte Analytics", 8.5),
+        ("23AI003", "Rohan Verma", "rohan@campus.edu", "AIML", 7.1, 1, 6, 1, 2, 0, 0, "", 0.0),
+        ("23AI004", "Sneha Iyer", "sneha@campus.edu", "AIML", 9.1, 0, 13, 3, 4, 2, 1, "Infosys AI Labs", 12.5),
+        ("23AI005", "Karan Patel", "karan@campus.edu", "AIML", 6.2, 2, 4, 0, 1, 0, 0, "", 0.0),
+        ("23CS001", "Ananya Rao", "ananya@campus.edu", "CSE", 8.7, 0, 11, 2, 3, 1, 1, "Zoho Corp", 9.0),
+        ("23CS002", "Vikram Singh", "vikram@campus.edu", "CSE", 7.9, 0, 9, 2, 3, 1, 1, "TCS Digital", 7.5),
+        ("23CS003", "Meera Menon", "meera@campus.edu", "CSE", 6.8, 0, 7, 1, 2, 0, 0, "", 0.0),
+        ("23CS004", "Arjun Reddy", "arjun@campus.edu", "CSE", 8.3, 0, 10, 2, 4, 1, 1, "Zoho Corp", 9.0),
+        ("23CS005", "Priya Das", "priya@campus.edu", "CSE", 5.9, 2, 4, 0, 1, 0, 0, "", 0.0),
+        ("23IT001", "Nikhil Joshi", "nikhil@campus.edu", "IT", 8.1, 0, 9, 2, 3, 1, 1, "TCS Digital", 7.5),
+        ("23IT002", "Kavya Gupta", "kavya@campus.edu", "IT", 7.6, 0, 8, 1, 2, 1, 1, "Deloitte Analytics", 8.5),
+        ("23IT003", "Siddharth Roy", "sid@campus.edu", "IT", 6.9, 1, 5, 1, 2, 0, 0, "", 0.0),
+        ("23IT004", "Pooja Kulkarni", "pooja@campus.edu", "IT", 8.6, 0, 11, 2, 3, 2, 1, "Infosys AI Labs", 12.5),
+        ("23EC001", "Aditya Krishnan", "aditya@campus.edu", "ECE", 8.2, 0, 8, 2, 3, 1, 1, "Deloitte Analytics", 8.5),
+        ("23EC002", "Neha Bansal", "neha@campus.edu", "ECE", 7.3, 0, 6, 1, 2, 0, 0, "", 0.0),
+        ("23EC003", "Rahul Mishra", "rahul@campus.edu", "ECE", 6.4, 1, 5, 0, 1, 0, 0, "", 0.0),
+        ("23EC004", "Tanvi Hegde", "tanvi@campus.edu", "ECE", 7.8, 0, 9, 2, 2, 1, 1, "TCS Digital", 7.5),
+        ("23ME001", "Suresh Babu", "suresh@campus.edu", "MECH", 7.4, 0, 5, 1, 2, 0, 0, "", 0.0),
+        ("23ME002", "Divya Pillai", "divya@campus.edu", "MECH", 8.0, 0, 7, 1, 2, 1, 1, "TCS Digital", 7.5),
+    ]
+    keys = (
+        "roll_no", "name", "email", "department", "cgpa", "backlogs",
+        "skills_count", "certifications", "projects", "internships",
+        "placed", "placed_company", "package_lpa",
+    )
+    return [dict(zip(keys, row)) for row in raw]
+
+
+def compute_analytics_summary(
+    students: list[dict],
+    drives: list[dict],
+    apps: list[dict],
+    min_cgpa_eligible: float = 6.5,
+    max_backlogs_eligible: int = 0,
+) -> dict:
+    """Compute department, company, package, and funnel analytics from record lists."""
+    total_students = len(students)
+    eligible_students = sum(
+        1 for s in students
+        if float(s["cgpa"]) >= min_cgpa_eligible and int(s["backlogs"]) <= max_backlogs_eligible
+    )
+    placed_rows = [s for s in students if int(s["placed"]) == 1]
+    placed_count = len(placed_rows)
+    unplaced_count = total_students - placed_count
+    placement_pct = round(100 * placed_count / total_students, 1) if total_students else 0.0
+    packages = [float(s["package_lpa"]) for s in placed_rows if float(s["package_lpa"]) > 0]
+    avg_package = round(sum(packages) / len(packages), 2) if packages else 0.0
+    max_package = round(max(packages), 2) if packages else 0.0
+
+    dept_map: dict[str, dict] = {}
+    for s in students:
+        d = s["department"]
+        entry = dept_map.setdefault(d, {"department": d, "total": 0, "placed": 0, "packages": []})
+        entry["total"] += 1
+        if int(s["placed"]) == 1:
+            entry["placed"] += 1
+            if float(s["package_lpa"]) > 0:
+                entry["packages"].append(float(s["package_lpa"]))
+    dept_stats = [
+        {
+            "department": d,
+            "total": v["total"],
+            "placed": v["placed"],
+            "unplaced": v["total"] - v["placed"],
+            "placement_pct": round(100 * v["placed"] / v["total"], 1) if v["total"] else 0.0,
+            "avg_package": round(sum(v["packages"]) / len(v["packages"]), 2) if v["packages"] else 0.0,
+        }
+        for d, v in sorted(dept_map.items())
+    ]
+
+    comp_map: dict[str, dict] = {}
+    for s in placed_rows:
+        comp = s.get("placed_company") or "Other"
+        entry = comp_map.setdefault(comp, {"company": comp, "hires": 0, "packages": []})
+        entry["hires"] += 1
+        if float(s["package_lpa"]) > 0:
+            entry["packages"].append(float(s["package_lpa"]))
+    company_stats = sorted(
+        [
+            {
+                "company": c,
+                "hires": v["hires"],
+                "avg_package": round(sum(v["packages"]) / len(v["packages"]), 2) if v["packages"] else 0.0,
+            }
+            for c, v in comp_map.items()
+        ],
+        key=lambda x: (x["hires"], x["avg_package"]),
+        reverse=True,
+    )
+
+    status_counts: dict[str, int] = {
+        s: 0 for s in ("Applied", "Shortlisted", "Interview", "Selected", "Rejected")
+    }
+    for app in apps:
+        st_val = app.get("status", "Applied")
+        if st_val in status_counts:
+            status_counts[st_val] += 1
+
+    return {
+        "total_students": total_students,
+        "eligible_students": eligible_students,
+        "placed_count": placed_count,
+        "unplaced_count": unplaced_count,
+        "placement_pct": placement_pct,
+        "avg_package": avg_package,
+        "max_package": max_package,
+        "packages": packages,
+        "status_counts": status_counts,
+        "open_drives": sum(1 for d in drives if d.get("status") == "Open"),
+        "total_drives": len(drives),
+        "total_applications": len(apps),
+        "dept_stats": dept_stats,
+        "company_stats": company_stats,
+    }
+
+
+def filter_eligible_students(
+    drive: dict, students: list[dict], include_placed: bool = False
+) -> list[dict]:
+    """Filter students qualifying for a drive based on CGPA, backlogs, and department."""
+    dept_raw = (drive.get("department_eligibility") or "All").strip()
+    allowed_depts = {d.strip().upper() for d in dept_raw.split(",") if d.strip()}
+    allow_all = "ALL" in allowed_depts or not allowed_depts
+
+    eligible = []
+    for s in students:
+        if not include_placed and int(s["placed"]) == 1:
+            continue
+        if float(s["cgpa"]) < float(drive["min_cgpa"]):
+            continue
+        if int(s["backlogs"]) > int(drive["max_backlogs"]):
+            continue
+        if not allow_all and str(s["department"]).strip().upper() not in allowed_depts:
+            continue
+        eligible.append(s)
+    return sorted(eligible, key=lambda x: (float(x["cgpa"]), int(x["skills_count"])), reverse=True)
+
+
+def normalize_bulk_students(df: pd.DataFrame) -> tuple[list[dict], int]:
+    """Validate and coerce student DataFrame rows for bulk upsert."""
+    required = ["roll_no", "name", "email", "department", "cgpa"]
+    missing = [c for c in required if c not in df.columns]
+    if missing:
+        raise ValueError(f"Missing required CSV columns: {missing}")
+
+    cleaned = df.copy()
+    if len(cleaned) == 0:
+        raise ValueError("Uploaded CSV contains no student rows.")
+
+    defaults = {
+        "backlogs": 0,
+        "skills_count": 6,
+        "certifications": 1,
+        "projects": 2,
+        "internships": 0,
+        "placed": 0,
+        "placed_company": "",
+        "package_lpa": 0.0,
+    }
+    for col, val in defaults.items():
+        if col not in cleaned.columns:
+            cleaned[col] = val
+
+    cleaned["cgpa"] = pd.to_numeric(cleaned["cgpa"], errors="coerce")
+    for num_col in ("backlogs", "skills_count", "certifications", "projects", "internships", "placed", "package_lpa"):
+        cleaned[num_col] = pd.to_numeric(cleaned[num_col], errors="coerce").fillna(defaults[num_col])
+
+    rows: list[dict] = []
+    skipped = 0
+    for _, row in cleaned.iterrows():
+        roll_no = "" if pd.isna(row["roll_no"]) else str(row["roll_no"]).strip()
+        name = "" if pd.isna(row["name"]) else str(row["name"]).strip()
+        if not roll_no or not name or pd.isna(row["cgpa"]):
+            skipped += 1
+            continue
+        email = "" if pd.isna(row["email"]) else str(row["email"]).strip()
+        dept = "CSE" if pd.isna(row["department"]) or not str(row["department"]).strip() else str(row["department"]).strip()
+        placed = 1 if int(row["placed"]) != 0 else 0
+        company = "" if pd.isna(row["placed_company"]) or not placed else str(row["placed_company"]).strip()
+        rows.append({
+            "roll_no": roll_no,
+            "name": name,
+            "email": email,
+            "department": dept,
+            "cgpa": max(0.0, min(10.0, float(row["cgpa"]))),
+            "backlogs": max(0, int(row["backlogs"])),
+            "skills_count": max(0, int(row["skills_count"])),
+            "certifications": max(0, int(row["certifications"])),
+            "projects": max(0, int(row["projects"])),
+            "internships": max(0, int(row["internships"])),
+            "placed": placed,
+            "placed_company": company,
+            "package_lpa": max(0.0, float(row["package_lpa"])) if placed else 0.0,
+        })
+    return rows, skipped
+
+
 class PlacementDB:
     """Parameterized SQLite storage for users, drives, student placements, and applications."""
 
@@ -132,54 +385,24 @@ class PlacementDB:
         with self._connect() as conn:
             drive_count = conn.execute("SELECT COUNT(*) FROM drives").fetchone()[0]
             if drive_count == 0:
-                from utils.jd_presets import JD_PRESETS
-
-                sample_drives = [
-                    ("Infosys AI Labs", "Senior Machine Learning Engineer", 12.5, 7.5, 0, "CSE, AIML, IT", "2027-02-15", JD_PRESETS["Senior Machine Learning Engineer"], "Open"),
-                    ("TCS Digital", "Full-Stack Software Engineer", 7.5, 6.5, 0, "All", "2027-02-20", JD_PRESETS["Full-Stack Software Engineer"], "Open"),
-                    ("Deloitte Analytics", "Data Analyst (Campus Fresher)", 8.5, 7.0, 0, "CSE, AIML, IT, ECE", "2027-02-28", JD_PRESETS["Data Analyst (Campus Fresher)"], "Open"),
-                    ("Zoho Corp", "Backend Python Developer", 9.0, 6.5, 1, "CSE, AIML, IT", "2027-03-05", JD_PRESETS["Backend Python Developer"], "Open"),
-                ]
                 conn.executemany(
                     """
                     INSERT INTO drives
                     (company, role, package_lpa, min_cgpa, max_backlogs, department_eligibility, deadline, jd_text, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (:company, :role, :package_lpa, :min_cgpa, :max_backlogs, :department_eligibility, :deadline, :jd_text, :status)
                     """,
-                    sample_drives,
+                    default_seed_drives(),
                 )
 
             student_count = conn.execute("SELECT COUNT(*) FROM students").fetchone()[0]
             if student_count == 0:
-                sample_students = [
-                    ("23AI001", "Aarav Sharma", "aarav@campus.edu", "AIML", 8.9, 0, 12, 3, 4, 2, 1, "Infosys AI Labs", 12.5),
-                    ("23AI002", "Diya Nair", "diya@campus.edu", "AIML", 8.4, 0, 10, 2, 3, 1, 1, "Deloitte Analytics", 8.5),
-                    ("23AI003", "Rohan Verma", "rohan@campus.edu", "AIML", 7.1, 1, 6, 1, 2, 0, 0, "", 0.0),
-                    ("23AI004", "Sneha Iyer", "sneha@campus.edu", "AIML", 9.1, 0, 13, 3, 4, 2, 1, "Infosys AI Labs", 12.5),
-                    ("23AI005", "Karan Patel", "karan@campus.edu", "AIML", 6.2, 2, 4, 0, 1, 0, 0, "", 0.0),
-                    ("23CS001", "Ananya Rao", "ananya@campus.edu", "CSE", 8.7, 0, 11, 2, 3, 1, 1, "Zoho Corp", 9.0),
-                    ("23CS002", "Vikram Singh", "vikram@campus.edu", "CSE", 7.9, 0, 9, 2, 3, 1, 1, "TCS Digital", 7.5),
-                    ("23CS003", "Meera Menon", "meera@campus.edu", "CSE", 6.8, 0, 7, 1, 2, 0, 0, "", 0.0),
-                    ("23CS004", "Arjun Reddy", "arjun@campus.edu", "CSE", 8.3, 0, 10, 2, 4, 1, 1, "Zoho Corp", 9.0),
-                    ("23CS005", "Priya Das", "priya@campus.edu", "CSE", 5.9, 2, 4, 0, 1, 0, 0, "", 0.0),
-                    ("23IT001", "Nikhil Joshi", "nikhil@campus.edu", "IT", 8.1, 0, 9, 2, 3, 1, 1, "TCS Digital", 7.5),
-                    ("23IT002", "Kavya Gupta", "kavya@campus.edu", "IT", 7.6, 0, 8, 1, 2, 1, 1, "Deloitte Analytics", 8.5),
-                    ("23IT003", "Siddharth Roy", "sid@campus.edu", "IT", 6.9, 1, 5, 1, 2, 0, 0, "", 0.0),
-                    ("23IT004", "Pooja Kulkarni", "pooja@campus.edu", "IT", 8.6, 0, 11, 2, 3, 2, 1, "Infosys AI Labs", 12.5),
-                    ("23EC001", "Aditya Krishnan", "aditya@campus.edu", "ECE", 8.2, 0, 8, 2, 3, 1, 1, "Deloitte Analytics", 8.5),
-                    ("23EC002", "Neha Bansal", "neha@campus.edu", "ECE", 7.3, 0, 6, 1, 2, 0, 0, "", 0.0),
-                    ("23EC003", "Rahul Mishra", "rahul@campus.edu", "ECE", 6.4, 1, 5, 0, 1, 0, 0, "", 0.0),
-                    ("23EC004", "Tanvi Hegde", "tanvi@campus.edu", "ECE", 7.8, 0, 9, 2, 2, 1, 1, "TCS Digital", 7.5),
-                    ("23ME001", "Suresh Babu", "suresh@campus.edu", "MECH", 7.4, 0, 5, 1, 2, 0, 0, "", 0.0),
-                    ("23ME002", "Divya Pillai", "divya@campus.edu", "MECH", 8.0, 0, 7, 1, 2, 1, 1, "TCS Digital", 7.5),
-                ]
                 conn.executemany(
                     """
                     INSERT INTO students
                     (roll_no, name, email, department, cgpa, backlogs, skills_count, certifications, projects, internships, placed, placed_company, package_lpa)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (:roll_no, :name, :email, :department, :cgpa, :backlogs, :skills_count, :certifications, :projects, :internships, :placed, :placed_company, :package_lpa)
                     """,
-                    sample_students,
+                    default_seed_students(),
                 )
 
     # ------------------------------------------------------------------
@@ -452,85 +675,11 @@ class PlacementDB:
             students = [dict(r) for r in conn.execute("SELECT * FROM students").fetchall()]
             drives = [dict(r) for r in conn.execute("SELECT * FROM drives").fetchall()]
             apps = [dict(r) for r in conn.execute("SELECT * FROM applications").fetchall()]
-
-        total_students = len(students)
-        eligible_students = sum(
-            1 for s in students
-            if s["cgpa"] >= min_cgpa_eligible and s["backlogs"] <= max_backlogs_eligible
+        return compute_analytics_summary(
+            students, drives, apps,
+            min_cgpa_eligible=min_cgpa_eligible,
+            max_backlogs_eligible=max_backlogs_eligible,
         )
-        placed_rows = [s for s in students if s["placed"] == 1]
-        placed_count = len(placed_rows)
-        unplaced_count = total_students - placed_count
-        placement_pct = round(100 * placed_count / total_students, 1) if total_students else 0.0
-        packages = [float(s["package_lpa"]) for s in placed_rows if s["package_lpa"] > 0]
-        avg_package = round(sum(packages) / len(packages), 2) if packages else 0.0
-        max_package = round(max(packages), 2) if packages else 0.0
-
-        dept_map: dict[str, dict] = {}
-        for s in students:
-            d = s["department"]
-            entry = dept_map.setdefault(d, {"department": d, "total": 0, "placed": 0, "packages": []})
-            entry["total"] += 1
-            if s["placed"] == 1:
-                entry["placed"] += 1
-                if s["package_lpa"] > 0:
-                    entry["packages"].append(float(s["package_lpa"]))
-        dept_stats = [
-            {
-                "department": d,
-                "total": v["total"],
-                "placed": v["placed"],
-                "unplaced": v["total"] - v["placed"],
-                "placement_pct": round(100 * v["placed"] / v["total"], 1) if v["total"] else 0.0,
-                "avg_package": round(sum(v["packages"]) / len(v["packages"]), 2) if v["packages"] else 0.0,
-            }
-            for d, v in sorted(dept_map.items())
-        ]
-
-        comp_map: dict[str, dict] = {}
-        for s in placed_rows:
-            comp = s["placed_company"] or "Other"
-            entry = comp_map.setdefault(comp, {"company": comp, "hires": 0, "packages": []})
-            entry["hires"] += 1
-            if s["package_lpa"] > 0:
-                entry["packages"].append(float(s["package_lpa"]))
-        company_stats = sorted(
-            [
-                {
-                    "company": c,
-                    "hires": v["hires"],
-                    "avg_package": round(sum(v["packages"]) / len(v["packages"]), 2) if v["packages"] else 0.0,
-                }
-                for c, v in comp_map.items()
-            ],
-            key=lambda x: (x["hires"], x["avg_package"]),
-            reverse=True,
-        )
-
-        status_counts: dict[str, int] = {
-            s: 0 for s in ("Applied", "Shortlisted", "Interview", "Selected", "Rejected")
-        }
-        for app in apps:
-            st_val = app.get("status", "Applied")
-            if st_val in status_counts:
-                status_counts[st_val] += 1
-
-        return {
-            "total_students": total_students,
-            "eligible_students": eligible_students,
-            "placed_count": placed_count,
-            "unplaced_count": unplaced_count,
-            "placement_pct": placement_pct,
-            "avg_package": avg_package,
-            "max_package": max_package,
-            "packages": packages,
-            "status_counts": status_counts,
-            "open_drives": sum(1 for d in drives if d["status"] == "Open"),
-            "total_drives": len(drives),
-            "total_applications": len(apps),
-            "dept_stats": dept_stats,
-            "company_stats": company_stats,
-        }
 
     def get_eligible_students_for_drive(self, drive_id: int, include_placed: bool = False) -> list[dict]:
         """Return students matching drive min_cgpa, max_backlogs, and department eligibility."""
@@ -538,84 +687,24 @@ class PlacementDB:
             drive = conn.execute("SELECT * FROM drives WHERE id = ?", (int(drive_id),)).fetchone()
             if drive is None:
                 return []
-            students = [dict(r) for r in conn.execute("SELECT * FROM students ORDER BY cgpa DESC, skills_count DESC").fetchall()]
-
-        dept_raw = (drive["department_eligibility"] or "All").strip()
-        allowed_depts = {d.strip().upper() for d in dept_raw.split(",") if d.strip()}
-        allow_all = "ALL" in allowed_depts or not allowed_depts
-
-        eligible = []
-        for s in students:
-            if not include_placed and s["placed"] == 1:
-                continue
-            if float(s["cgpa"]) < float(drive["min_cgpa"]):
-                continue
-            if int(s["backlogs"]) > int(drive["max_backlogs"]):
-                continue
-            if not allow_all and s["department"].strip().upper() not in allowed_depts:
-                continue
-            eligible.append(s)
-        return eligible
+            students = [dict(r) for r in conn.execute("SELECT * FROM students").fetchall()]
+        return filter_eligible_students(dict(drive), students, include_placed=include_placed)
 
     def bulk_upsert_students(self, df: pd.DataFrame) -> dict[str, int]:
         """Validate and bulk insert/update student placement records from a DataFrame."""
-        required = ["roll_no", "name", "email", "department", "cgpa"]
-        missing = [c for c in required if c not in df.columns]
-        if missing:
-            raise ValueError(f"Missing required CSV columns: {missing}")
-
-        cleaned = df.copy()
-        if len(cleaned) == 0:
-            raise ValueError("Uploaded CSV contains no student rows.")
-
-        defaults = {
-            "backlogs": 0,
-            "skills_count": 6,
-            "certifications": 1,
-            "projects": 2,
-            "internships": 0,
-            "placed": 0,
-            "placed_company": "",
-            "package_lpa": 0.0,
-        }
-        for col, val in defaults.items():
-            if col not in cleaned.columns:
-                cleaned[col] = val
-
-        cleaned["cgpa"] = pd.to_numeric(cleaned["cgpa"], errors="coerce")
-        for num_col in ("backlogs", "skills_count", "certifications", "projects", "internships", "placed", "package_lpa"):
-            cleaned[num_col] = pd.to_numeric(cleaned[num_col], errors="coerce").fillna(defaults[num_col])
-
+        rows, skipped = normalize_bulk_students(df)
         inserted = 0
         updated = 0
-        skipped = 0
         with self._connect() as conn:
             existing_rolls = {
                 r[0] for r in conn.execute("SELECT roll_no FROM students").fetchall()
             }
-            for _, row in cleaned.iterrows():
-                roll_no = "" if pd.isna(row["roll_no"]) else str(row["roll_no"]).strip()
-                name = "" if pd.isna(row["name"]) else str(row["name"]).strip()
-                if not roll_no or not name or pd.isna(row["cgpa"]):
-                    skipped += 1
-                    continue
-                email = "" if pd.isna(row["email"]) else str(row["email"]).strip()
-                dept = "CSE" if pd.isna(row["department"]) or not str(row["department"]).strip() else str(row["department"]).strip()
-                cgpa = max(0.0, min(10.0, float(row["cgpa"])))
-                backlogs = max(0, int(row["backlogs"]))
-                skills_count = max(0, int(row["skills_count"]))
-                certifications = max(0, int(row["certifications"]))
-                projects = max(0, int(row["projects"]))
-                internships = max(0, int(row["internships"]))
-                placed = 1 if int(row["placed"]) != 0 else 0
-                company = "" if pd.isna(row["placed_company"]) or not placed else str(row["placed_company"]).strip()
-                package = max(0.0, float(row["package_lpa"])) if placed else 0.0
-
+            for item in rows:
                 conn.execute(
                     """
                     INSERT INTO students
                     (roll_no, name, email, department, cgpa, backlogs, skills_count, certifications, projects, internships, placed, placed_company, package_lpa)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (:roll_no, :name, :email, :department, :cgpa, :backlogs, :skills_count, :certifications, :projects, :internships, :placed, :placed_company, :package_lpa)
                     ON CONFLICT(roll_no) DO UPDATE SET
                         name=excluded.name,
                         email=excluded.email,
@@ -630,12 +719,12 @@ class PlacementDB:
                         placed_company=excluded.placed_company,
                         package_lpa=excluded.package_lpa
                     """,
-                    (roll_no, name, email, dept, cgpa, backlogs, skills_count, certifications, projects, internships, placed, company, package),
+                    item,
                 )
-                if roll_no in existing_rolls:
+                if item["roll_no"] in existing_rolls:
                     updated += 1
                 else:
-                    existing_rolls.add(roll_no)
+                    existing_rolls.add(item["roll_no"])
                     inserted += 1
         return {"inserted": inserted, "updated": updated, "skipped": skipped}
 

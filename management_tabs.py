@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import html
+from typing import Any
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from utils.database import PlacementDB
 from utils.exporter import (
     candidate_report_markdown,
     candidate_report_pdf,
@@ -197,17 +197,29 @@ def render_coach_tab(results: list[dict], jd_skills: list[str], dark: bool = Fal
 
 
 def render_placement_hub_tab(
-    db: PlacementDB,
+    db: Any,
     results: list[dict] | None,
     min_ats: int,
     min_match: int,
     current_user: dict | None,
     dark: bool = False,
+    db_status: dict | None = None,
 ) -> None:
-    """Render live SQLite placement analytics, company drives, eligibility matcher, applications, and student roster."""
+    """Render live placement analytics (Supabase/SQLite), company drives, eligibility matcher, applications, and student roster."""
     st.markdown("## 🏢 Placement Hub & Dynamic Analytics")
     t = get_theme(dark)
     lb = layout_base(dark)
+
+    if db_status:
+        backend = db_status.get("backend", "sqlite")
+        if backend == "supabase":
+            st.success("☁️ Connected to **Supabase Postgres** live database.")
+        elif backend == "sqlite_fallback":
+            c_info, c_btn = st.columns([4, 1])
+            c_info.info(db_status.get("reason", "Using local SQLite fallback."))
+            if c_btn.button("🔄 Retry Supabase", key="retry_supabase_btn", width="stretch"):
+                st.cache_resource.clear()
+                st.rerun()
 
     has_admin_account = db.has_admin()
     is_officer = (not has_admin_account) or (

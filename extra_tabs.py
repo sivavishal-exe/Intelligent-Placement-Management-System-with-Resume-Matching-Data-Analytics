@@ -11,10 +11,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from utils.course_recommender import recommend
-from utils.database import PlacementDB
 from utils.placement_predictor import PlacementPredictor
 from utils.semantic_matcher import SemanticMatcher, hybrid_score
 from utils.skill_gap import analyze, market_gap
+from utils.supabase_db import get_active_database
 from utils.visualizer import get_theme, layout_base
 
 REAL_DATA_PATH = "data/placements.csv"  # optional: columns = cgpa, skills_count, certifications, projects, internships, backlogs, placed
@@ -34,7 +34,8 @@ def get_predictor():
         except Exception as exc:
             return p, {**p.train(), "warning": f"Could not use {REAL_DATA_PATH}: {exc}"}, "synthetic"
     try:
-        db_df = PlacementDB().get_training_dataframe()
+        active_db, _ = get_active_database()
+        db_df = active_db.get_training_dataframe()
         if len(db_df) >= 10 and db_df["placed"].nunique() >= 2:
             return p, p.train(db_df), "database"
     except Exception:

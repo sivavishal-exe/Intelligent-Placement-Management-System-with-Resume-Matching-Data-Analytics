@@ -13,3 +13,6 @@ sentence-transformers>=2.7
 xgboost>=2.0
 joblib
 reportlab>=4.0
+supabase>=2.0.0
+psycopg2-binary>=2.9.0
+python-dotenv>=1.0.0

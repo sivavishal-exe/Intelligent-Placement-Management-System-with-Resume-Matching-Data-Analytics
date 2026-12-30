@@ -36,9 +36,9 @@ from management_tabs import (
     render_compare_tab,
     render_placement_hub_tab,
 )
-from utils.database import PlacementDB
 from utils.exporter import batch_reports_zip, results_to_csv
 from utils.jd_presets import JD_PRESETS
+from utils.supabase_db import get_active_database
 
 # ---------------------------------------------------------------------
 # PAGE CONFIGURATION
@@ -780,11 +780,11 @@ def score_color(score):
 
 
 @st.cache_resource
-def get_db() -> PlacementDB:
-    return PlacementDB()
+def get_db_bundle():
+    return get_active_database()
 
 
-db = get_db()
+db, db_status = get_db_bundle()
 current_user = st.session_state.get("current_user")
 
 if "jd_text_input" not in st.session_state:
@@ -982,7 +982,7 @@ st.markdown(
                 </div>
                 <div class="hero-stat-row">
                     <span style="color:{T['muted']}">Placement Hub</span>
-                    <b style="color:{T['accent']}">SQLite Live DB</b>
+                    <b style="color:{T['accent']}">{'Supabase Postgres' if db_status.get('backend') == 'supabase' else 'SQLite (Supabase Ready)'}</b>
                 </div>
             </div>
         </div>
@@ -1952,6 +1952,7 @@ if st.session_state.get("results"):
             min_match=min_match,
             current_user=current_user,
             dark=dark_mode,
+            db_status=db_status,
         )
 else:
     render_placement_hub_tab(
@@ -1961,4 +1962,5 @@ else:
         min_match=min_match,
         current_user=current_user,
         dark=dark_mode,
+        db_status=db_status,
     )
