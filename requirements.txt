@@ -9,7 +9,9 @@ pypdf>=3.0.0
 python-docx>=1.1.0
 nltk>=3.8.0
 
-sentence-transformers>=2.7
+# Optional (~2 GB PyTorch download, may exceed free-tier RAM on Streamlit Cloud/Render).
+# App falls back to TF-IDF automatically in utils/semantic_matcher.py when omitted:
+# sentence-transformers>=2.7
 xgboost>=2.0
 joblib
 reportlab>=4.0
